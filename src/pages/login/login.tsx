@@ -4,6 +4,8 @@ import { Button, Checkbox, Form, Input } from "antd";
 import { authService } from "@/services/user.auth.service";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/authStores/auth.store";
+import { useMutation } from "@tanstack/react-query";
+import { message } from "antd";
 
 type FieldType = {
   username?: string;
@@ -12,28 +14,32 @@ type FieldType = {
 };
 
 const Login: React.FC = () => {
+
   const navigate = useNavigate();
   const setUser = useAuth((state) => state.setAuth);
 
+  const loginMutation = useMutation({
+  mutationFn: authService.login,
+  onSuccess: (res) => {
+    const { access_token, refresh_token, expires_in } = res.data;
+    localStorage.setItem("refresh_token", refresh_token);
+    setUser(access_token, expires_in, true);
+
+    message.success("Login successfully!");
+
+    setTimeout(() => navigate("/todolist"), 1000);
+  },
+  onError: (error) => {
+    if (error instanceof Error) {
+        message.error("Sai tài khoản hoặc mật khẩu");
+    }
+  },
+});
   const onFinish: FormProps<FieldType>["onFinish"] = async (values) => {
-    try {
-      const res = await authService.login({
+    loginMutation.mutate({
         username: values.username!,
         password: values.password!,
-      });
-
-      const { access_token, refresh_token, expires_in } = res.data;
-
-      localStorage.setItem("access_token", access_token);
-      localStorage.setItem("refresh_token", refresh_token);
-
-      setUser(access_token, expires_in, true);
-      navigate("/todolist");
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        console.error(error.message);
-      }
-    }
+  });
   };
 
   const onFinishFailed: FormProps<FieldType>["onFinishFailed"] = (errorInfo) => {
@@ -80,11 +86,12 @@ const Login: React.FC = () => {
         </Form.Item>
 
         <Form.Item>
-          <Button type="primary" htmlType="submit">
+          <Button type="primary" htmlType="submit" loading={loginMutation.isPending}>
             Submit
           </Button>
         </Form.Item>
       </Form>
+      
     </div>
   );
 };

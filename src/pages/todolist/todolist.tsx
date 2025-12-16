@@ -21,6 +21,7 @@ interface Todo {
 }
 
 const TodoList = () => {
+
   const [todos, setTodos] = useState<Todo[]>([]);
   const [value, setValue] = useState("");
 
@@ -39,6 +40,7 @@ const TodoList = () => {
       },
     ]);
     setValue("");
+    
   };
 
   const toggleTodo = (id: number) => {
@@ -53,13 +55,11 @@ const TodoList = () => {
     setTodos(todos.filter(todo => todo.id !== id));
   };
 
-  // 👉 Bắt đầu sửa
   const startEdit = (todo: Todo) => {
     setEditingId(todo.id);
     setEditingValue(todo.title);
   };
 
-  // 👉 Lưu sửa
   const saveEdit = (id: number) => {
     if (!editingValue.trim()) return;
 
@@ -80,9 +80,10 @@ const TodoList = () => {
   };
 
   return (
+
     <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh"}}>
         <Card title="📝 Todo List" style={{ maxWidth: 400 }}>
-      <Space style={{ width: "100%" }} direction="vertical">
+      <Space style={{ width: "100%" }} orientation="vertical">
         <Input
           placeholder="Nhập công việc..."
           value={value}
